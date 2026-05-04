@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Para Estela</title>
+    <style>
+      :root {
+        --accent: #e0aaff;
+        --text: #ffffff;
+        --terminal-color: #00ffcc;
+      }
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #020205;
+        overflow: hidden;
+        font-family: "Georgia", serif;
+        color: var(--text);
+      }
+
+      /* Estilo Terminal Inicial */
+      #terminal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 85%;
+        max-width: 500px;
+        font-family: "Courier New", monospace;
+        color: var(--terminal-color);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      /* Escena Final Elegante */
+      #final-scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at center, #1a1a2e 0%, #020205 100%);
+        opacity: 0;
+        transition: opacity 2.5s ease;
+      }
+
+      /* Tarjeta de Dedicatoria */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 30px;
+        padding: 40px 30px;
+        width: 85%;
+        max-width: 550px;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+      }
+
+      .dedicatoria {
+        font-size: 1.25rem;
+        line-height: 1.7;
+        font-style: italic;
+        margin-bottom: 25px;
+        min-height: 120px;
+        color: #f8f9fa;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Imagen de ustedes */
+      .foto-container {
+        width: 180px;
+        height: 180px;
+        margin: 20px auto 0;
+        border-radius: 50%;
+        border: 4px solid var(--accent);
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 1.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 0 30px rgba(224, 170, 255, 0.4);
+      }
+
+      .foto-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 10px;
+        height: 3px;
+        background: var(--terminal-color);
+        animation: blink 0.7s infinite;
+        vertical-align: middle;
+        margin-left: 5px;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="terminal">
+      <div id="output"></div>
+      <span id="cursor" class="cursor"></span>
+    </div>
+
+    <div id="final-scene">
+      <canvas id="stars"></canvas>
+      <div class="glass-card">
+        <div id="text-typing" class="dedicatoria"></div>
+        <div class="foto-container" id="foto">
+          <!-- Asegúrate de que img.jpeg esté en la misma carpeta que este HTML -->
+          <img
+            src="img.jpeg"
+            alt="Nosotros"
+            onerror="
+              this.src = 'https://via.placeholder.com/200?text=Estela+y+Yo'
+            "
+          />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const output = document.getElementById("output");
+      const term = document.getElementById("terminal");
+      const final = document.getElementById("final-scene");
+      const typingArea = document.getElementById("text-typing");
+      const foto = document.getElementById("foto");
+
+      // Líneas en español y más rápidas
+      const consoleLines = [
+        "Iniciando análisis de sistema...",
+        "Buscando el archivo: 'Felicidad.exe'",
+        "Escaneando recuerdos compartidos...",
+        "Resultado encontrado: ESTELA",
+        "Abriendo mensaje especial...",
+      ];
+
+      const dedicatoriaTexto =
+        "Para Estela: Eres el código más perfecto que la vida ha escrito en mi camino. Gracias por ser mi lugar seguro, mi inspiración y mi mejor versión. Te amo más de lo que cualquier línea de código podría expresar jamás.";
+
+      function typeConsole() {
+        let line = 0;
+        function next() {
+          if (line < consoleLines.length) {
+            let div = document.createElement("div");
+            div.style.marginBottom = "8px";
+            output.appendChild(div);
+            let char = 0;
+            let inter = setInterval(() => {
+              div.innerHTML += consoleLines[line][char];
+              char++;
+              if (char >= consoleLines[line].length) {
+                clearInterval(inter);
+                line++;
+                setTimeout(next, 350); // Pausa breve entre líneas
+              }
+            }, 25); // Velocidad de tecleo rápida
+          } else {
+            setTimeout(transicionElegante, 800);
+          }
+        }
+        next();
+      }
+
+      function transicionElegante() {
+        term.style.transition = "all 1s ease";
+        term.style.opacity = "0";
+        term.style.transform = "translate(-50%, -60%)";
+
+        setTimeout(() => {
+          term.style.display = "none";
+          final.style.display = "flex";
+          setTimeout(() => {
+            final.style.opacity = "1";
+          }, 100);
+          initStars();
+          iniciarDedicatoria();
+        }, 1000);
+      }
+
+      function iniciarDedicatoria() {
+        let i = 0;
+        function type() {
+          if (i < dedicatoriaTexto.length) {
+            typingArea.innerHTML += dedicatoriaTexto.charAt(i);
+            i++;
+            // Velocidad fluida para lectura
+            let speed = dedicatoriaTexto.charAt(i - 1) === "." ? 400 : 45;
+            setTimeout(type, speed);
+          } else {
+            // Mostrar la foto con animación
+            setTimeout(() => {
+              foto.style.opacity = "1";
+              foto.style.transform = "scale(1)";
+            }, 500);
+          }
+        }
+        type();
+      }
+
+      function initStars() {
+        const canvas = document.getElementById("stars");
+        const ctx = canvas.getContext("2d");
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        let stars = [];
+        for (let i = 0; i < 250; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 1.8,
+            opacity: Math.random(),
+            speed: 0.01 + Math.random() * 0.02,
+          });
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          stars.forEach((s) => {
+            ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+            s.opacity += s.speed;
+            if (s.opacity > 1 || s.opacity < 0) s.speed *= -1;
+          });
+          requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      // Iniciar proceso
+      window.onload = typeConsole;
+    </script>
+  </body>
+</html>
